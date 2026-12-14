@@ -1,0 +1,61 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  shared-platform:
+    name: 01 共享平台（三端对拍）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: 导出多端数据 + 打离线包
+        working-directory: 01-shared-platform
+        run: |
+          node scripts/export-data.js
+          node scripts/bundle-offline.js
+      - name: 对拍与页面测试
+        working-directory: 01-shared-platform
+        run: |
+          node tests/parity.test.js
+          node tests/miniprogram-page.test.js
+
+  canvas:
+    name: 02 Canvas（几何与场景）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - working-directory: 02-canvas
+        run: |
+          node tests/geometry.test.js
+          node tests/scene.test.js
+
+  tracking:
+    name: 03 埋点（SDK 与漏斗口径）
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - working-directory: 03-tracking
+        run: |
+          node tests/sdk.test.js
+          node tests/funnel.test.js
+      - name: 服务端端到端冒烟
+        working-directory: 03-tracking
+        run: |
+          PORT=8803 node server/server.js &
+          sleep 2
+          curl -s -X POST localhost:8803/track -H 'Content-Type: application/json' \
+            -d '{"session_id":"ci","events":[{"name":"app_open"},{"name":"recommend_click"}]}'
+          curl -s localhost:8803/stats | head -c 400

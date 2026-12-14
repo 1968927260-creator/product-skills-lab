@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>共享平台 · Web 宿主</title>
+<style>
+  body{margin:0;padding:24px;background:#0f1117;color:#e6e8ef;font:14px/1.6 -apple-system,sans-serif}
+  h1{font-size:22px;margin:0 0 4px}
+  .hint{color:#8b90a3;font-size:12px;margin-bottom:18px}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+  th,td{padding:10px 8px;text-align:right;border-bottom:1px solid #232838}
+  th:first-child,td:first-child{text-align:left}
+  th{color:#8b90a3;font-weight:600;font-size:12px}
+  .pay{color:#f0c040;font-weight:700}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;background:#1e2432;color:#9aa3b8;font-size:12px}
+</style>
+</head>
+<body>
+<h1>共享平台 · Web 宿主</h1>
+<div class="hint">这一页只做两件事：加载 core/data、把 settle() 的结果画出来。算的活不在页面里。</div>
+<table>
+  <thead>
+    <tr><th>订单</th><th>小计</th><th>券</th><th>会员</th><th>应付</th><th>契约</th></tr>
+  </thead>
+  <tbody id="rows"></tbody>
+</table>
+
+<script src="../../core/rules.js"></script>
+<script src="../../core/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

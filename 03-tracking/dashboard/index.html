@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>埋点 · 漏斗看板</title>
+<style>
+  body{margin:0;padding:24px;background:#0f1117;color:#e6e8ef;font:14px/1.6 -apple-system,sans-serif}
+  h1{font-size:20px;margin:0 0 2px}
+  .hint{color:#8b90a3;font-size:12px;margin-bottom:18px}
+  .board{max-width:720px}
+  .row{margin:14px 0}
+  .row .top{display:flex;justify-content:space-between;font-size:13px}
+  .row .name{font-weight:700}
+  .row .n{color:#8b90a3;font-variant-numeric:tabular-nums}
+  .bar{height:26px;background:#171a24;border-radius:8px;overflow:hidden;margin-top:6px;position:relative}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#f0c040,#e0852a);border-radius:8px}
+  .drop{font-size:12px;color:#c96a6a}
+  table{width:100%;border-collapse:collapse;margin-top:20px;font-variant-numeric:tabular-nums}
+  th,td{padding:8px;border-bottom:1px solid #232838;text-align:right}
+  th:first-child,td:first-child{text-align:left}
+  th{color:#8b90a3;font-size:12px}
+  button{padding:9px 14px;border-radius:9px;border:1px solid #2a2f3d;background:#171a24;color:#e6e8ef}
+</style>
+</head>
+<body>
+<h1>埋点 · 漏斗看板</h1>
+<div class="hint">数据来自 <code>data/events.jsonl</code>；没有真实流量时点「灌演示数据」。</div>
+<button id="demo" type="button">灌演示数据</button>
+<button id="reload" type="button">刷新</button>
+<div class="board" id="board"></div>
+<table>
+  <thead><tr><th>事件</th><th>次数</th><th>独立会话</th></tr></thead>
+  <tbody id="events"></tbody>
+</table>
+<script>
+function pct(x) { return (x * 100).toFixed(1) + '%'; }
+
+function render(stats) {
+  const board = document.getElementById('board');
+  board.innerHTML = stats.funnel.steps.map((s) => (
+    '<div class="row"><div class="top"><span class="name">' + s.step + '. ' + s.label + '</span>' +
+    '<span class="n">' + s.sessions + ' 个会话 · 由上步 ' + pct(s.fromPrev) + ' · 由首步 ' + pct(s.fromStart) + '</span></div>' +
+    '<div class="bar"><i style="width:' + Math.max(1, s.fromStart * 100) + '%"></i></div>' +
+    (s.step > 1 ? '<div class="drop">这一步流失 ' + pct(s.dropFromPrev) + '</div>' : '') +
+    '</div>'
+  )).join('');
+  document.getElementById('events').innerHTML = stats.events.map((e) => (
+    '<tr><td>' + e.name + '</td><td>' + e.count + '</td><td>' + e.sessions + '</td></tr>'
+  )).join('') || '<tr><td colspan="3" style="color:#8b90a3">还没有数据</td></tr>';
+}
+
+async function load() {
+  const r = await fetch('/stats');
+  render(await r.json());
+}
+
+document.getElementById('reload').addEventListener('click', load);
+document.getElementById('demo').addEventListener('click', async function () {
+  await fetch('/demo');
+  load();
+});
+load();
+</script>
+</body>
+</html>

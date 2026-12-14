@@ -1,0 +1,6 @@
+# 三个项目都不装依赖，这里只挡运行时垃圾
+01-shared-platform/hosts/offline/dist/
+03-tracking/data/events.jsonl
+node_modules/
+.DS_Store
+*.log

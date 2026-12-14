@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Canvas 练习场 · 海报生成器</title>
+<style>
+  body{margin:0;padding:16px;background:#0b0a12;color:#e6e8ef;font:14px/1.6 -apple-system,sans-serif}
+  .wrap{display:flex;gap:16px;flex-wrap:wrap;align-items:flex-start}
+  canvas{width:min(46vw,420px);aspect-ratio:3/4;background:#12101c;border-radius:14px;touch-action:none;cursor:grab}
+  .side{flex:1;min-width:260px}
+  h1{font-size:20px;margin:0 0 2px}
+  .hint{color:#8b90a3;font-size:12px;margin-bottom:12px}
+  button{padding:10px 14px;border-radius:10px;border:1px solid #2a2f3d;background:#171a24;color:#e6e8ef;margin-right:8px}
+  button.primary{background:#f0c040;border-color:#f0c040;color:#1a1408;font-weight:700}
+  ul{color:#8b90a3;font-size:12px;padding-left:18px}
+  li{margin:6px 0}
+  code{background:#1c2030;padding:1px 5px;border-radius:5px;color:#c9d1e6}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <canvas id="stage"></canvas>
+  <div class="side">
+    <h1>Canvas 练习场 · 海报生成器</h1>
+    <div class="hint">拖六边形徽章、点导出。所有坐标计算都在 <code>src/geometry.js</code>（可单测）。</div>
+    <button id="add" type="button">加一个徽章</button>
+    <button id="export" class="primary" type="button">导出 PNG</button>
+    <ul>
+      <li>画布像素 = CSS 尺寸 × DPR，然后 <code>ctx.scale</code> 把设计坐标映射过去</code></li>
+      <li>背景用离屏 canvas 缓存，拖动时只重绘前景</li>
+      <li>导出走独立画布（1080×1440 × 2 倍），和屏幕大小无关</li>
+    </ul>
+  </div>
+</div>
+
+<script src="src/geometry.js"></script>
+<script src="src/scene.js"></script>
+<script src="src/app.js"></script>
+<script>
+  CanvasLab.init(window.Scene, window.Geometry);
+
+  // 供无头浏览器冒烟用：?smoke=1 时把导出画布的尺寸与 PNG 前缀写进 DOM，不触发下载
+  if (location.search.indexOf('smoke') >= 0) {
+    setTimeout(function () {
+      var out = CanvasLab.renderToCanvas(2);
+      var box = document.createElement('pre');
+      box.id = 'smoke';
+      var dataUrl = out.toDataURL('image/png');
+      box.textContent = JSON.stringify({
+        w: out.width, h: out.height,
+        dprScaled: out.width === CanvasLab.DESIGN.w * 2,
+        png: dataUrl.slice(0, 15),
+        blocks: CanvasLab.scene().blocks.length,
+      });
+      // ?smoke=1&export=1 时把整张 PNG 贴进 DOM，供离线导出成图片文件
+      if (location.search.indexOf('export') >= 0) {
+        var full = document.createElement('div');
+        full.id = 'export-png';
+        full.hidden = true;
+        full.textContent = CanvasLab.renderToCanvas(1).toDataURL('image/png');
+        document.body.appendChild(full);
+      }
+      document.body.appendChild(box);
+    }, 300);
+  }
+</script>
+</body>
+</html>
